@@ -40,6 +40,9 @@ WARN = [
     (r"сня(л|ла|ли)\s+(это\s+)?на\s+\d+\s+минут", "хронометраж: «фильм идёт N минут»"),
     (r"(?m)(<b>\s*)?(интересный\s+)?факт\s*:\s*(</b>)?", "ярлык «факт:» в тексте — Тимур: «нейрослопно»; вводить строку словами («на съёмках …»)"),
 ]
+# первая строка = название фильма или рубрики → в ленте «Новости» не цепляет (docs-skill/feed.md)
+FEED_TITLE_RE = re.compile(r"^\s*(главное за неделю|почему страшно|хоррор на вечер|итоги проката)\b"
+                           r"|\([^()]*\b(19|20)\d\d\s*\)\s*$|\s·\s", re.I)
 KILL_RE = re.compile(r"\b(убийств\w*|убийц\w*|уби(л|ла|ли|ть|ваю\w*|вает\w*|т)\b)", re.I)
 EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF☀-➿️‍]+")
 
@@ -128,6 +131,10 @@ def check(text, platform="tg", rubric="", image="", facts=False):
     if platform == "tg" and "истор" not in rubric.lower() and "?" not in plain.split("\n")[-1] \
             and not re.search(r"\?\s*\S{0,4}\s*$", plain.strip()):
         warns.append("в конце нет вопроса к подписчикам")
+    first = next((l.strip() for l in plain.split("\n") if l.strip()), "")
+    if platform == "tg" and (FEED_TITLE_RE.search(first) or len(first.split()) <= 2):
+        warns.append("первая строка — название или рубрика: в ленте «Новости» рядом с миниатюрой "
+                     "видно в основном её — первой строкой крючок, название ниже (docs-skill/feed.md)")
     if plain.count("«") != plain.count("»"):
         warns.append("кавычки «» не парные")
     if re.search(r"(\S)\1{4,}", plain):
