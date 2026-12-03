@@ -106,6 +106,11 @@ def check(text, platform="tg", rubric="", image="", facts=False):
             errors.append("голый < — Telegram примет за тег (писать &lt;)")
         if not re.match(r"\s*<b>", text):
             warns.append("заголовок не в <b> в начале поста")
+        # ярлыки-подзаголовки «<b>откуда это:</b> …», «<b>итог:</b> …» — Тимур 3.12: «нейрослоп», писать абзацами
+        labels = re.findall(r"(?m)^\s*<b>([^<\n]{1,40}?)\s*:\s*</b>|^\s*<b>([^<\n]{1,40}?)</b>\s*:", text)
+        if labels:
+            names = ", ".join("«" + (a or b).strip() + ":»" for a, b in labels)
+            errors.append(f"ярлыки-подзаголовки ({names}) — нейрослоп, писать живыми абзацами без ярлыков")
 
     # запрещённое
     hits = [msg for rx, msg in BANNED if re.search(rx, plain if "markdown" not in msg else text, re.I | re.M)]
