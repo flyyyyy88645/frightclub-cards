@@ -134,9 +134,7 @@ def check(text, platform="tg", rubric="", image="", facts=False):
     caps = [l for l in body_lines if re.match(r"\s*[«\"(]?[А-ЯЁ][а-яё]", l)]
     if platform == "tg" and len(caps) > max(1, len(body_lines) // 3):
         warns.append("много строк с большой буквы — в канале пишем строчными")
-    if platform == "tg" and "истор" not in rubric.lower() and "?" not in plain.split("\n")[-1] \
-            and not re.search(r"\?\s*\S{0,4}\s*$", plain.strip()):
-        warns.append("в конце нет вопроса к подписчикам")
+    # вопрос в конце — по умолчанию нет; нужен ли, каждый раз решает Тимур (6.12.2026), скрипт не проверяет
     first = next((l.strip() for l in plain.split("\n") if l.strip()), "")
     if platform == "tg" and (FEED_TITLE_RE.search(first) or len(first.split()) <= 2):
         warns.append("первая строка — название или рубрика: в ленте «Новости» рядом с миниатюрой "
